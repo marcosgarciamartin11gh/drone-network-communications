@@ -1,0 +1,6 @@
+# Artefactos de compilación y librerías descargadas por PlatformIO
+.pio/
+
+# Configuración generada por PlatformIO IDE (contiene rutas locales).
+# Quitar esta línea si se decide versionarla.
+.vscode/
