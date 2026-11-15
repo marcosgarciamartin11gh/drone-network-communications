@@ -19,6 +19,9 @@
  *    El ToA con PL = 4 B no cambia (247808 us): con LDRO off el CRC cabe en los mismos símbolos de carga.
  *    Se registra la SNR (getSNR(), SX126x.h:567) por serie y en la pantalla RX, y RSSI/SNR de los
  *    paquetes con error de CRC. El resto de parámetros de radio no cambia.
+ *  - 2026-11-15: correcciones de registro (sin cambios de radio): prefijos [RSSI-CRC]/[SNR-CRC] en los
+ *    paquetes con error de CRC; readData() a un búfer temporal y copia a recvCounter solo si el paquete
+ *    es válido; "[Radio] Starting to listen ... " termina con "success!" o con el mensaje de error.
  * Ver NOTICE.md.
  */
 
@@ -326,7 +329,9 @@ void setup()
     // start listening for LoRa packets
     Serial.print(F("[Radio] Starting to listen ... "));
     state = radio.startReceive();
-    if (state != RADIOLIB_ERR_NONE) {
+    if (state == RADIOLIB_ERR_NONE) {
+        Serial.println(F("success!"));
+    } else {
         Serial.println(F("[Radio] Received packet failed!"));
     }
 
@@ -405,11 +410,14 @@ void radioRx(OLEDDisplay *display, OLEDDisplayUiState *state, int16_t x, int16_t
         // reset flag
         transmittedFlag = false;
 
-        // you can read received data as an Arduino String
-        int state = radio.readData((uint8_t *)&recvCounter, 4);
+        // TFG MASI: se lee a un búfer temporal; readData() copia el payload incluso con error de CRC
+        // (SX126x.cpp:565-572), así que solo se pasa a recvCounter si el paquete es válido.
+        uint8_t rxBuf[sizeof(recvCounter)] = { 0 };     // 4 B
+        int state = radio.readData(rxBuf, sizeof(rxBuf));
 
         if (state == RADIOLIB_ERR_NONE) {
             // packet was successfully received
+            memcpy(&recvCounter, rxBuf, sizeof(recvCounter));
             radioRSSI = radio.getRSSI();
             radioSNR  = radio.getSNR();
 
@@ -421,10 +429,11 @@ void radioRx(OLEDDisplay *display, OLEDDisplayUiState *state, int16_t x, int16_t
         } else if (state == RADIOLIB_ERR_CRC_MISMATCH) {
             // packet was received, but is malformed
             Serial.println(F("[Radio] CRC error!"));
-            // TFG MASI: RSSI/SNR del paquete corrupto (estado del último paquete, getPacketStatus()).
-            // No se copian a radioRSSI/radioSNR: la OLED sigue mostrando el último paquete válido.
-            Serial.print(F("[RSSI]  ")); Serial.println(radio.getRSSI());
-            Serial.print(F("[SNR]  ")); Serial.println(radio.getSNR());
+            // TFG MASI: RSSI/SNR del paquete corrupto (estado del último paquete, getPacketStatus()),
+            // con prefijo -CRC para que [RSSI]/[SNR] solo aparezcan en paquetes válidos.
+            // No se copian a radioRSSI/radioSNR ni a recvCounter: la OLED sigue mostrando el último paquete válido.
+            Serial.print(F("[RSSI-CRC]  ")); Serial.println(radio.getRSSI());
+            Serial.print(F("[SNR-CRC]  ")); Serial.println(radio.getSNR());
 
         } else {
             // some other error occurred
