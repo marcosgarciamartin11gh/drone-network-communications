@@ -15,6 +15,10 @@
  *  - radio.begin() recibe los parámetros EU868 y TCXO_VOLTAGE_V. Su código de retorno se muestra
  *    por serie y en el OLED, y se avisa si RadioLib cae a XTAL.
  *  - Sin SD, PMU, GPS, sensores, BLE, WiFi, batería ni deep sleep.
+ *  - 2026-11-15: CRC activado (setCRC(true); en LoRa cualquier len > 0 = CRC on, SX126x_config.cpp:544-545).
+ *    El ToA con PL = 4 B no cambia (247808 us): con LDRO off el CRC cabe en los mismos símbolos de carga.
+ *    Se registra la SNR (getSNR(), SX126x.h:567) por serie y en la pantalla RX, y RSSI/SNR de los
+ *    paquetes con error de CRC. El resto de parámetros de radio no cambia.
  * Ver NOTICE.md.
  */
 
@@ -67,6 +71,7 @@ bool            transmittedFlag = false;
 uint32_t        transmissionCounter = 0;
 uint32_t        recvCounter = 0;
 float           radioRSSI   =   0;
+float           radioSNR    =   0;      // TFG MASI: SNR del último paquete válido (getSNR(), SX126x.h:567)
 
 bool            isRadioOnline = false;
 int16_t         radioBeginState = RADIOLIB_ERR_UNKNOWN;   // código devuelto por radio.begin()
@@ -297,7 +302,8 @@ void setup()
     }
 
     // Enables or disables CRC check of received packets.
-    if (radio.setCRC(false) == RADIOLIB_ERR_INVALID_CRC_CONFIGURATION) {
+    // TFG MASI (2026-11-15): CRC activado. Firma setCRC(uint8_t len, ...) (SX126x.h:521): true -> len 1 -> CRC on en LoRa.
+    if (radio.setCRC(true) == RADIOLIB_ERR_INVALID_CRC_CONFIGURATION) {
         Serial.println(F("Selected CRC is invalid for this module!"));
         while (true);
     }
@@ -306,7 +312,7 @@ void setup()
     {
         RadioLibTime_t toa_us = radio.getTimeOnAir(TX_PAYLOAD_LEN);
         txMinPeriodMs = (toa_us * TX_DUTY_FACTOR + 999UL) / 1000UL;   // us x factor -> ms, redondeo hacia arriba
-        Serial.printf("[EU868] f=%.1f MHz P=%d dBm BW=%.1f kHz SF10 CR4/6 pre12 CRC off | PL=%u B ToA=%lu us | "
+        Serial.printf("[EU868] f=%.1f MHz P=%d dBm BW=%.1f kHz SF10 CR4/6 pre12 CRC on | PL=%u B ToA=%lu us | "
                       "factor=%lu periodo min=%lu ms\n",
                       CONFIG_RADIO_FREQ, CONFIG_RADIO_OUTPUT_POWER, CONFIG_RADIO_BW,
                       (unsigned)TX_PAYLOAD_LEN, (unsigned long)toa_us,
@@ -405,14 +411,20 @@ void radioRx(OLEDDisplay *display, OLEDDisplayUiState *state, int16_t x, int16_t
         if (state == RADIOLIB_ERR_NONE) {
             // packet was successfully received
             radioRSSI = radio.getRSSI();
+            radioSNR  = radio.getSNR();
 
             Serial.println(F("[Radio] Received packet!"));
             Serial.print(F("[Payload]  ")); Serial.println(recvCounter);
             Serial.print(F("[RSSI]  ")); Serial.println(radioRSSI);
+            Serial.print(F("[SNR]  ")); Serial.println(radioSNR);
 
         } else if (state == RADIOLIB_ERR_CRC_MISMATCH) {
             // packet was received, but is malformed
             Serial.println(F("[Radio] CRC error!"));
+            // TFG MASI: RSSI/SNR del paquete corrupto (estado del último paquete, getPacketStatus()).
+            // No se copian a radioRSSI/radioSNR: la OLED sigue mostrando el último paquete válido.
+            Serial.print(F("[RSSI]  ")); Serial.println(radio.getRSSI());
+            Serial.print(F("[SNR]  ")); Serial.println(radio.getSNR());
 
         } else {
             // some other error occurred
@@ -427,7 +439,8 @@ void radioRx(OLEDDisplay *display, OLEDDisplayUiState *state, int16_t x, int16_t
 
     display->drawString(0 + x, 0 + y, "Radio Rx");
     display->drawString(0 + x, 10 + y, "FREQ :" + String(CONFIG_RADIO_FREQ));
-    display->drawString(0 + x, 22 + y, "RSSI:" + String(radioRSSI));
+    // TFG MASI: SNR en la misma línea. Peor caso "RSSI:-127.50 SNR:-32.00" = 120 px (ArialMT_Plain_10) <= 128.
+    display->drawString(0 + x, 22 + y, "RSSI:" + String(radioRSSI) + " SNR:" + String(radioSNR));
     display->drawString(0 + x, 36 + y, "RX :" + String(recvCounter));
 
 
