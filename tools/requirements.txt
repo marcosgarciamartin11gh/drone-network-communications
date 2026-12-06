@@ -1,0 +1,4 @@
+# Dependencias de tools/ (Python 3.12 del PATH). Instalar con:
+#   python -m pip install --user -r tools/requirements.txt
+# pyserial: tools/barrido_enlace.py (version instalada y probada el 2026-12-06)
+pyserial==3.5
