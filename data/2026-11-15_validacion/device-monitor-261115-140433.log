@@ -1,0 +1,7 @@
+14:04:33.806 > boardInit (Heltec WiFi LoRa 32 V3)
+14:04:33.808 > EFUSE MAC: AC:A7:04:3C:66:64
+14:04:34.932 > [SX1262]:Radio Initializing ... success!
+14:04:34.975 > [Radio] begin() = 0
+14:04:34.977 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+14:04:34.981 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+14:04:34.992 > [Radio] Starting to listen ... success!

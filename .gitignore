@@ -4,3 +4,6 @@
 # Configuración generada por PlatformIO IDE (contiene rutas locales).
 # Quitar esta línea si se decide versionarla.
 .vscode/
+
+# Logs del monitor de PlatformIO (las copias que se conservan van a data/)
+firmware/validacion_v3/logs/

@@ -1,0 +1,3 @@
+﻿Sentido;Hora de inicio;Enviados;Recibidos;Errores CRC;Perdidos;PER;Ajenos;RSSI mín (dBm);RSSI medio (dBm);RSSI máx (dBm);SNR mín (dB);SNR medio (dB);SNR máx (dB);Intervalo mín bucle (s);Clic -> primer envío (s, +~248 ms);Saltos;Avisos
+N1>N2;12:26:30;14;14;0;0;0.0000;0;-39.00;-29.64;-27.00;7.50;8.30;9.75;30.489;30.763;"ninguno; duplicado del clic: 0";
+N2>N1;12:34:45;14;14;0;0;0.0000;0;-35.00;-32.36;-31.00;8.00;9.14;9.75;30.487;30.754;"ninguno; duplicado del clic: 0";ningún log de N2 cubre toda la ventana | ningún log de N1 cubre toda la ventana | clic TX bloqueado por duty cycle a las 12:41:37 (no cuenta como enviado)

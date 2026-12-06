@@ -1,0 +1,140 @@
+12:21:51.091 > boardInit (Heltec WiFi LoRa 32 V3)
+12:21:51.095 > EFUSE MAC: AC:A7:04:3C:73:90
+12:21:52.220 > [SX1262]:Radio Initializing ... success!
+12:21:52.254 > [Radio] begin() = 0
+12:21:52.254 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+12:21:52.254 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+12:21:52.276 > [Radio] Starting to listen ... success!
+12:22:37.798 > ESP-ROM:esp32s3-20210327
+12:22:37.804 > Build:Mar 27 2021
+12:22:37.805 > rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+12:22:37.810 > SPIWP:0xee
+12:22:37.811 > mode:DIO, clock div:1
+12:22:37.813 > load:0x3fce3808,len:0x4bc
+12:22:37.815 > load:0x403c9700,len:0xbd8
+12:22:37.818 > load:0x403cc700,len:0x2a0c
+12:22:37.820 > entry 0x403c98d0
+12:22:37.912 > boardInit (Heltec WiFi LoRa 32 V3)
+12:22:37.915 > EFUSE MAC: AC:A7:04:3C:73:90
+12:22:39.040 > [SX1262]:Radio Initializing ... success!
+12:22:39.082 > [Radio] begin() = 0
+12:22:39.083 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+12:22:39.088 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+12:22:39.098 > [Radio] Starting to listen ... success!
+12:24:54.973 > ESP-ROM:esp32s3-20210327
+12:24:54.973 > Build:Mar 27 2021
+12:24:54.973 > rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+12:24:54.990 > SPIWP:0xee
+12:24:54.991 > mode:DIO, clock div:1
+12:24:54.993 > load:0x3fce3808,len:0x4bc
+12:24:54.994 > load:0x403c9700,len:0xbd8
+12:24:54.996 > load:0x403cc700,len:0x2a0c
+12:24:55.000 > entry 0x403c98d0
+12:24:55.085 > boardInit (Heltec WiFi LoRa 32 V3)
+12:24:55.085 > EFUSE MAC: AC:A7:04:3C:73:90
+12:24:56.214 > [SX1262]:Radio Initializing ... success!
+12:24:56.251 > [Radio] begin() = 0
+12:24:56.251 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+12:24:56.266 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+12:24:56.266 > [Radio] Starting to listen ... success!
+12:26:33.764 > frameCounter : 1
+12:26:33.764 > Start transmit
+12:26:34.031 > transmission finished!
+12:27:04.527 > [Radio] Packet #0 sent, state 0
+12:27:05.540 > transmission finished!
+12:27:35.028 > [Radio] Packet #1 sent, state 0
+12:27:36.028 > transmission finished!
+12:28:05.524 > [Radio] Packet #2 sent, state 0
+12:28:06.541 > transmission finished!
+12:28:36.029 > [Radio] Packet #3 sent, state 0
+12:28:37.037 > transmission finished!
+12:29:06.527 > [Radio] Packet #4 sent, state 0
+12:29:07.534 > transmission finished!
+12:29:37.022 > [Radio] Packet #5 sent, state 0
+12:29:38.033 > transmission finished!
+12:30:07.520 > [Radio] Packet #6 sent, state 0
+12:30:08.541 > transmission finished!
+12:30:38.018 > [Radio] Packet #7 sent, state 0
+12:30:39.040 > transmission finished!
+12:31:08.522 > [Radio] Packet #8 sent, state 0
+12:31:09.541 > transmission finished!
+12:31:39.028 > [Radio] Packet #9 sent, state 0
+12:31:40.042 > transmission finished!
+12:32:09.529 > [Radio] Packet #10 sent, state 0
+12:32:10.542 > transmission finished!
+12:32:40.018 > [Radio] Packet #11 sent, state 0
+12:32:41.038 > transmission finished!
+12:33:10.529 > [Radio] Packet #12 sent, state 0
+12:33:11.534 > transmission finished!
+12:33:15.283 > frameCounter : 2
+12:33:15.284 > Start receive
+12:34:51.463 > Radio RX done !
+12:34:51.466 > [Radio] Received packet!
+12:34:51.472 > [Payload]  0
+12:34:51.472 > [RSSI]  -34.00
+12:34:51.472 > [SNR]  8.00
+12:35:21.962 > Radio RX done !
+12:35:21.964 > [Radio] Received packet!
+12:35:21.966 > [Payload]  0
+12:35:21.969 > [RSSI]  -35.00
+12:35:21.970 > [SNR]  9.25
+12:35:52.448 > Radio RX done !
+12:35:52.461 > [Radio] Received packet!
+12:35:52.465 > [Payload]  1
+12:35:52.466 > [RSSI]  -31.00
+12:35:52.467 > [SNR]  8.75
+12:36:22.951 > Radio RX done !
+12:36:22.960 > [Radio] Received packet!
+12:36:22.962 > [Payload]  2
+12:36:22.963 > [RSSI]  -32.00
+12:36:22.963 > [SNR]  9.25
+12:36:53.451 > Radio RX done !
+12:36:53.456 > [Radio] Received packet!
+12:36:53.459 > [Payload]  3
+12:36:53.460 > [RSSI]  -31.00
+12:36:53.462 > [SNR]  9.75
+12:37:23.967 > Radio RX done !
+12:37:23.973 > [Radio] Received packet!
+12:37:23.973 > [Payload]  4
+12:37:23.974 > [RSSI]  -31.00
+12:37:23.975 > [SNR]  9.25
+12:37:54.464 > Radio RX done !
+12:37:54.467 > [Radio] Received packet!
+12:37:54.470 > [Payload]  5
+12:37:54.470 > [RSSI]  -31.00
+12:37:54.470 > [SNR]  9.00
+12:38:24.952 > Radio RX done !
+12:38:24.965 > [Radio] Received packet!
+12:38:24.966 > [Payload]  6
+12:38:24.968 > [RSSI]  -33.00
+12:38:24.968 > [SNR]  9.50
+12:38:55.451 > Radio RX done !
+12:38:55.461 > [Radio] Received packet!
+12:38:55.463 > [Payload]  7
+12:38:55.464 > [RSSI]  -31.00
+12:38:55.465 > [SNR]  9.25
+12:39:25.948 > Radio RX done !
+12:39:25.948 > [Radio] Received packet!
+12:39:25.948 > [Payload]  8
+12:39:25.973 > [RSSI]  -32.00
+12:39:25.973 > [SNR]  9.50
+12:39:56.468 > Radio RX done !
+12:39:56.470 > [Radio] Received packet!
+12:39:56.473 > [Payload]  9
+12:39:56.473 > [RSSI]  -34.00
+12:39:56.473 > [SNR]  9.00
+12:40:26.951 > Radio RX done !
+12:40:26.967 > [Radio] Received packet!
+12:40:26.970 > [Payload]  10
+12:40:26.971 > [RSSI]  -31.00
+12:40:26.973 > [SNR]  9.25
+12:40:57.462 > Radio RX done !
+12:40:57.465 > [Radio] Received packet!
+12:40:57.467 > [Payload]  11
+12:40:57.468 > [RSSI]  -33.00
+12:40:57.471 > [SNR]  8.75
+12:41:27.960 > Radio RX done !
+12:41:27.963 > [Radio] Received packet!
+12:41:27.964 > [Payload]  12
+12:41:27.966 > [RSSI]  -34.00
+12:41:27.967 > [SNR]  9.50

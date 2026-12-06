@@ -1,0 +1,23 @@
+13:57:00.986 > boardInit (Heltec WiFi LoRa 32 V3)
+13:57:00.986 > EFUSE MAC: AC:A7:04:3C:77:40
+13:57:02.125 > [SX1262]:Radio Initializing ... success!
+13:57:02.152 > [Radio] begin() = 0
+13:57:02.152 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+13:57:02.168 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+13:57:02.174 > [Radio] Starting to listen ... success!
+13:57:36.703 > ESP-ROM:esp32s3-20210327
+13:57:36.704 > Build:Mar 27 2021
+13:57:36.711 > rst:0x1 (POWERON),boot:0x28 (SPI_FAST_FLASH_BOOT)
+13:57:36.714 > SPIWP:0xee
+13:57:36.721 > mode:DIO, clock div:1
+13:57:36.721 > load:0x3fce3808,len:0x4bc
+13:57:36.721 > load:0x403c9700,len:0xbd8
+13:57:36.722 > load:0x403cc700,len:0x2a0c
+13:57:36.722 > entry 0x403c98d0
+13:57:36.815 > boardInit (Heltec WiFi LoRa 32 V3)
+13:57:36.817 > EFUSE MAC: AC:A7:04:3C:77:40
+13:57:37.946 > [SX1262]:Radio Initializing ... success!
+13:57:37.984 > [Radio] begin() = 0
+13:57:37.984 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+13:57:37.984 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+13:57:38.000 > [Radio] Starting to listen ... success!

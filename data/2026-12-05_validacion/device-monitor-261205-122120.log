@@ -1,0 +1,147 @@
+12:21:20.516 > boardInit (Heltec WiFi LoRa 32 V3)
+12:21:20.519 > EFUSE MAC: AC:A7:04:3C:73:F8
+12:21:21.646 > [SX1262]:Radio Initializing ... success!
+12:21:21.685 > [Radio] begin() = 0
+12:21:21.687 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+12:21:21.698 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+12:21:21.701 > [Radio] Starting to listen ... success!
+12:22:28.614 > ESP-ROM:esp32s3-20210327
+12:22:28.628 > Build:Mar 27 2021
+12:22:28.628 > rst:0x1 (POWERON),boot:0x9 (SPI_FAST_FLASH_BOOT)
+12:22:28.635 > SPIWP:0xee
+12:22:28.636 > mode:DIO, clock div:1
+12:22:28.636 > load:0x3fce3808,len:0x4bc
+12:22:28.636 > load:0x403c9700,len:0xbd8
+12:22:28.636 > load:0x403cc700,len:0x2a0c
+12:22:28.643 > entry 0x403c98d0
+12:22:28.736 > boardInit (Heltec WiFi LoRa 32 V3)
+12:22:28.740 > EFUSE MAC: AC:A7:04:3C:73:F8
+12:22:29.864 > [SX1262]:Radio Initializing ... success!
+12:22:29.903 > [Radio] begin() = 0
+12:22:29.903 > [TCXO] solicitado 1.80 V, RadioLib usa 1.80 V
+12:22:29.903 > [EU868] f=868.1 MHz P=13 dBm BW=125.0 kHz SF10 CR4/6 pre12 CRC on | PL=4 B ToA=247808 us | factor=120 periodo min=29737 ms
+12:22:29.919 > [Radio] Starting to listen ... success!
+12:25:58.781 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:25:59.523 > frameCounter : 1
+12:25:59.523 > Start transmit
+12:25:59.783 > transmission finished!
+12:26:16.433 > frameCounter : 2
+12:26:16.433 > Start receive
+12:26:34.031 > Radio RX done !
+12:26:34.046 > [Radio] Received packet!
+12:26:34.049 > [Payload]  0
+12:26:34.051 > [RSSI]  -39.00
+12:26:34.052 > [SNR]  8.00
+12:27:04.543 > Radio RX done !
+12:27:04.545 > [Radio] Received packet!
+12:27:04.548 > [Payload]  0
+12:27:04.549 > [RSSI]  -27.00
+12:27:04.550 > [SNR]  8.25
+12:27:35.041 > Radio RX done !
+12:27:35.043 > [Radio] Received packet!
+12:27:35.045 > [Payload]  1
+12:27:35.045 > [RSSI]  -31.00
+12:27:35.045 > [SNR]  7.50
+12:28:05.524 > Radio RX done !
+12:28:05.540 > [Radio] Received packet!
+12:28:05.543 > [Payload]  2
+12:28:05.543 > [RSSI]  -28.00
+12:28:05.546 > [SNR]  8.75
+12:28:36.033 > Radio RX done !
+12:28:36.037 > [Radio] Received packet!
+12:28:36.039 > [Payload]  3
+12:28:36.039 > [RSSI]  -27.00
+12:28:36.043 > [SNR]  8.00
+12:29:06.548 > Radio RX done !
+12:29:06.550 > [Radio] Received packet!
+12:29:06.552 > [Payload]  4
+12:29:06.552 > [RSSI]  -27.00
+12:29:06.556 > [SNR]  9.75
+12:29:37.045 > Radio RX done !
+12:29:37.047 > [Radio] Received packet!
+12:29:37.049 > [Payload]  5
+12:29:37.049 > [RSSI]  -29.00
+12:29:37.053 > [SNR]  7.75
+12:30:07.543 > Radio RX done !
+12:30:07.545 > [Radio] Received packet!
+12:30:07.547 > [Payload]  6
+12:30:07.547 > [RSSI]  -28.00
+12:30:07.547 > [SNR]  8.25
+12:30:38.034 > Radio RX done !
+12:30:38.034 > [Radio] Received packet!
+12:30:38.044 > [Payload]  7
+12:30:38.044 > [RSSI]  -28.00
+12:30:38.047 > [SNR]  7.75
+12:31:08.536 > Radio RX done !
+12:31:08.540 > [Radio] Received packet!
+12:31:08.540 > [Payload]  8
+12:31:08.544 > [RSSI]  -27.00
+12:31:08.544 > [SNR]  8.75
+12:31:39.035 > Radio RX done !
+12:31:39.037 > [Radio] Received packet!
+12:31:39.040 > [Payload]  9
+12:31:39.041 > [RSSI]  -27.00
+12:31:39.042 > [SNR]  8.25
+12:32:09.546 > Radio RX done !
+12:32:09.546 > [Radio] Received packet!
+12:32:09.546 > [Payload]  10
+12:32:09.546 > [RSSI]  -29.00
+12:32:09.546 > [SNR]  8.75
+12:32:40.034 > Radio RX done !
+12:32:40.034 > [Radio] Received packet!
+12:32:40.049 > [Payload]  11
+12:32:40.051 > [RSSI]  -38.00
+12:32:40.053 > [SNR]  7.75
+12:33:10.543 > Radio RX done !
+12:33:10.545 > [Radio] Received packet!
+12:33:10.547 > [Payload]  12
+12:33:10.549 > [RSSI]  -30.00
+12:33:10.551 > [SNR]  8.75
+12:34:31.521 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:33.201 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:35.203 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:38.001 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:43.498 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:45.106 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:45.438 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:46.055 > frameCounter : 0
+12:34:49.407 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:34:51.183 > frameCounter : 1
+12:34:51.194 > Start transmit
+12:34:51.441 > transmission finished!
+12:35:21.948 > [Radio] Packet #0 sent, state 0
+12:35:22.961 > transmission finished!
+12:35:52.448 > [Radio] Packet #1 sent, state 0
+12:35:53.453 > transmission finished!
+12:36:22.935 > [Radio] Packet #2 sent, state 0
+12:36:23.961 > transmission finished!
+12:36:53.447 > [Radio] Packet #3 sent, state 0
+12:36:54.457 > transmission finished!
+12:37:23.947 > [Radio] Packet #4 sent, state 0
+12:37:24.960 > transmission finished!
+12:37:54.446 > [Radio] Packet #5 sent, state 0
+12:37:55.448 > transmission finished!
+12:38:24.936 > [Radio] Packet #6 sent, state 0
+12:38:25.960 > transmission finished!
+12:38:55.435 > [Radio] Packet #7 sent, state 0
+12:38:56.460 > transmission finished!
+12:39:25.948 > [Radio] Packet #8 sent, state 0
+12:39:26.952 > transmission finished!
+12:39:56.441 > [Radio] Packet #9 sent, state 0
+12:39:57.454 > transmission finished!
+12:40:26.935 > [Radio] Packet #10 sent, state 0
+12:40:27.961 > transmission finished!
+12:40:57.449 > [Radio] Packet #11 sent, state 0
+12:40:58.458 > transmission finished!
+12:41:27.949 > [Radio] Packet #12 sent, state 0
+12:41:28.960 > transmission finished!
+12:41:33.408 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:41:35.119 > [EU868] changeFreq() desactivado: frecuencia fija 868.1 MHz
+12:41:35.760 > frameCounter : 2
+12:41:35.760 > Start receive
+12:41:36.394 > frameCounter : 0
+12:41:37.986 > frameCounter : 1
+12:41:37.986 > Start transmit
+12:41:37.986 > [EU868] TX bloqueada por duty cycle; el bucle TX enviara cuando toque
+12:41:38.676 > frameCounter : 2
+12:41:38.676 > Start receive
