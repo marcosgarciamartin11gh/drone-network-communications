@@ -18,7 +18,7 @@
 | OLED SDA / SCL / RST | GPIO 17 / 18 / 21 | `Wire.begin(17, 18)` y pulso de reset |
 | Vext | GPIO 36, **activo a nivel bajo** | Se pone a nivel bajo antes de iniciar el OLED |
 | LED | GPIO 35 | Se conmuta en cada TX/RX |
-| Botón PRG | La red USER_Key **no está trazada** hasta el GPIO 0 en el esquema | Se usa GPIO 0 (pendiente de confirmar) |
+| Botón PRG | La red USER_Key **no está trazada** hasta el GPIO 0 en el esquema | Se usa GPIO 0. **Verificado** (2026-12-23): lo dice el datasheet de Heltec de la V3.2 («GPIO0, connect to PRG switch», `HTIT-WB32LA_V3.2.pdf`, tabla 2.2-1) y en nuestras cuatro V3.4 los logs de fase B registran las pulsaciones leídas en GPIO 0 |
 | Batería: ADC_Ctrl | GPIO 37, activo a nivel **alto** (NPN S9013 → PMOS AO3401) | **No se usa** (batería desactivada) |
 | Batería: divisor | 390 k / 100 k → V_BAT = 4,9 × V_ADC | **No se usa** |
 | Batería: ADC_IN | GPIO no trazado en el esquema (ESPHome indica GPIO 1) | **No se usa** |
