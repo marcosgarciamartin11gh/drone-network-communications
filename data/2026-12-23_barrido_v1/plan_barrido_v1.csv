@@ -1,0 +1,23 @@
+# Plan de barrido v1 de firmware/enlace_v1 (D-FW1..3, 2026-12-06). Lo lee tools/barrido_enlace.py.
+# Base: 869,525 MHz, SF7, BW 125 kHz, CR 4/5, 13 dBm, 32 B; se varia un factor cada vez. 30 intercambios por punto.
+# cr = denominador (5 -> 4/5). Las lineas que empiezan por # se ignoran.
+id,f_khz,bw_khz,sf,cr,pot_dbm,len_b,n,nota
+1,869525,125,7,5,13,32,30,base
+2,869525,125,8,5,13,32,30,SF8
+3,869525,125,9,5,13,32,30,SF9
+4,869525,125,10,5,13,32,30,SF10
+5,869525,125,11,5,13,32,30,SF11 (LDRO on)
+6,869525,125,12,5,13,32,30,SF12 (LDRO on)
+7,869525,125,7,6,13,32,30,CR 4/6
+8,869525,125,7,7,13,32,30,CR 4/7
+9,869525,125,7,8,13,32,30,CR 4/8
+10,869525,125,7,5,13,16,30,L 16 B
+11,869525,125,7,5,13,64,30,L 64 B
+12,869525,125,7,5,13,128,30,L 128 B
+13,869525,125,7,5,13,255,30,L 255 B
+14,869525,125,7,5,0,32,30,P 0 dBm
+15,869525,125,7,5,5,32,30,P 5 dBm
+16,869525,125,7,5,10,32,30,P 10 dBm
+17,868300,125,7,5,13,32,30,868.3 MHz BW 125 (referencia)
+18,868300,250,7,5,13,32,30,868.3 MHz BW 250
+# 19,868300,500,7,5,13,32,30,868.3 MHz BW 500: pendiente de verificar en ERC/REC 70-03

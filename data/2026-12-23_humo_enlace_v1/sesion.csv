@@ -1,0 +1,4 @@
+id,nota,inicio,fin,resultado,enviados,pong_ok,detalle
+1,base,10:55:25,10:55:27,OK,3,3,
+6,SF12 (LDRO on),10:55:27,10:56:15,OK,3,3,
+18,868.3 MHz BW 250,10:56:15,10:56:24,OK,3,3,
