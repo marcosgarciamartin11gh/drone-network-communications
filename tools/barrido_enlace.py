@@ -15,6 +15,9 @@ Qué hace:
     comparten SER=0001 en el CP2102), pide confirmar que las antenas están puestas, y por cada punto
     manda CFG (primero al respondedor), comprueba que el ToA del firmware coincide con el calculado,
     manda START (primero al respondedor), espera END del iniciador y manda STOP a las dos.
+  - Entre los dos START espera a que el limitador de duty cycle del respondedor le deje transmitir (línea
+    "#DUTY primera TX permitida dentro de X ms"). Su último PONG es posterior al último PING, así que queda
+    libre más tarde que el iniciador: sin esta espera, los primeros PONG de un punto podían salir como DUTY.
   - Guarda los logs EN BRUTO de cada placa (cada línea con la hora del PC "HH:MM:SS.mmm > ", como el
     monitor de PlatformIO) en data/AAAA-MM-DD_barrido_v1/, más sesion.csv, una copia del plan con su
     SHA-256 y un README.md según la convención de data/ (CLAUDE.md). El análisis va aparte (analysis/).
@@ -29,6 +32,7 @@ import csv
 import hashlib
 import io
 import queue
+import re
 import shutil
 import sys
 import threading
@@ -57,6 +61,10 @@ PREAMBULO = 8
 MARGEN_CICLO_MS = 100      # = MARGEN_CICLO_MS del firmware
 GUARDA_MS = 20             # decisión P1 (c)
 SEG_POR_PUNTO = 3.0        # CFG + START + STOP + margen, estimado
+T_DUTY = "#DUTY primera TX permitida"      # main.cpp:611; solo sale si la placa aún no puede transmitir
+RE_DUTY = re.compile(r"^#DUTY primera TX permitida dentro de (\d+) ms$")
+PLAZO_DUTY_S = 0.5         # si la línea no llega en este plazo, no hay que esperar
+MARGEN_DUTY_MS = 50        # margen sobre la espera que indica el respondedor
 COLUMNAS = ["id", "f_khz", "bw_khz", "sf", "cr", "pot_dbm", "len_b", "n", "nota"]
 BAUDIOS = 115200
 VID_SILABS = 0x10C4        # CP210x (Silicon Labs). PID esperado 0xEA60: SIN VERIFICAR en estas placas.
@@ -160,20 +168,33 @@ def leer_plan(ruta: Path) -> list[Punto]:
     return puntos
 
 
+def espera_duty_s(p: Punto, anterior: Punto | None, guarda_ms: int) -> float:
+    """Espera estimada entre los dos START, aparte de los n ciclos del punto anterior (que ya incluyen su periodo).
+
+    En la misma sub-banda, el último PONG empieza un ToA y la guarda después del último PING. Si no, se cuenta el
+    plazo de la línea #DUTY. No incluye la espera por transmisiones anteriores a la sesión: no se conocen.
+    """
+    if anterior is None or anterior.subbanda != p.subbanda:
+        return PLAZO_DUTY_S
+    return max(0.0, anterior.toa / 1e6 + (guarda_ms + MARGEN_DUTY_MS - MARGEN_CICLO_MS) / 1000)
+
+
 def estimar(puntos: list[Punto], guarda_ms: int, gap_ms: int) -> float:
     print(f"{'id':>3} {'f (kHz)':>8} {'BW':>4} {'SF':>3} {'CR':>4} {'P':>4} {'L':>4} {'N':>3} {'LDRO':>4} "
           f"{'ToA (ms)':>9} {'factor':>6} {'ciclo (s)':>9} {'punto (min)':>11}  nota")
-    total = 0.0
-    for p in puntos:
-        dur = p.n * p.ciclo_s(guarda_ms, gap_ms) + SEG_POR_PUNTO
+    total = esperas = 0.0
+    for anterior, p in zip([None, *puntos], puntos):
+        espera = espera_duty_s(p, anterior, guarda_ms)
+        dur = espera + p.n * p.ciclo_s(guarda_ms, gap_ms) + SEG_POR_PUNTO
+        esperas += espera
         total += dur
         print(f"{p.id:>3} {p.f_khz:>8} {p.bw_khz:>4} {p.sf:>3} {'4/' + str(p.cr):>4} {p.pot_dbm:>4} {p.len_b:>4} "
               f"{p.n:>3} {'on' if ldro_auto(p.sf, p.bw_khz) else 'off':>4} {p.toa / 1000:>9.3f} {p.factor:>6} "
               f"{p.ciclo_s(guarda_ms, gap_ms):>9.2f} {dur / 60:>11.2f}  {p.nota}")
     radio = sum(p.n * p.ciclo_s(guarda_ms, gap_ms) for p in puntos)
     print(f"\nPuntos: {len(puntos)}; intercambios: {sum(p.n for p in puntos)}; guarda {guarda_ms} ms; gap {gap_ms} ms")
-    print(f"Duración estimada: {radio / 60:.1f} min de radio + {len(puntos) * SEG_POR_PUNTO / 60:.1f} min de "
-          f"órdenes = {total / 60:.1f} min")
+    print(f"Duración estimada: {radio / 60:.1f} min de radio + {esperas / 60:.1f} min de esperas del "
+          f"respondedor + {len(puntos) * SEG_POR_PUNTO / 60:.1f} min de órdenes = {total / 60:.1f} min")
     return total
 
 
@@ -304,6 +325,13 @@ def ejecutar_punto(p: Punto, ini: Placa, resp: Placa, guarda_ms: int, gap_ms: in
             if int(campos.get("toa_us", -1)) != p.toa:
                 raise RuntimeError(f"{pl.nombre}: ToA del firmware {campos.get('toa_us')} us != calculado {p.toa} us")
         orden(resp, "START", f"OK,START,{p.id}", "ERR,START")
+        linea = resp.esperar((T_DUTY,), PLAZO_DUTY_S)
+        if linea:
+            m = RE_DUTY.match(linea)
+            if not m:
+                raise RuntimeError(f"{resp.nombre}: línea #DUTY mal formada: '{linea}'")
+            if resp.reinicio.wait((int(m.group(1)) + MARGEN_DUTY_MS) / 1000):
+                raise RuntimeError(f"{resp.nombre} se ha reiniciado antes del START del iniciador")
         orden(ini, "START", f"OK,START,{p.id}", "ERR,START")
         limite = 1.5 * p.n * p.ciclo_s(guarda_ms, gap_ms) + 30.0
         fin = time.monotonic() + limite
