@@ -1,0 +1,13 @@
+id,nota,inicio,fin,resultado,enviados,pong_ok,detalle
+1,ronda 1 P 5 dBm,12:10:21,12:10:50,OK,30,30,
+2,ronda 1 P 13 dBm,12:10:50,12:11:19,OK,30,30,
+3,ronda 1 P 10 dBm,12:11:19,12:11:48,OK,30,30,
+4,ronda 1 P 0 dBm,12:11:48,12:12:17,OK,30,30,
+5,ronda 2 P 5 dBm,12:12:17,12:12:46,OK,30,30,
+6,ronda 2 P 10 dBm,12:12:46,12:13:15,OK,30,30,
+7,ronda 2 P 13 dBm,12:13:15,12:13:44,OK,30,30,
+8,ronda 2 P 0 dBm,12:13:44,12:14:13,OK,30,30,
+9,ronda 3 P 5 dBm,12:14:13,12:14:42,OK,30,30,
+10,ronda 3 P 0 dBm,12:14:42,12:15:11,OK,30,30,
+11,ronda 3 P 13 dBm,12:15:11,12:15:40,OK,30,30,
+12,ronda 3 P 10 dBm,12:15:40,12:16:09,OK,30,30,
