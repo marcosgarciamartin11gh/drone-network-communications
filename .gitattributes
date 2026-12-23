@@ -4,3 +4,8 @@ data/**/*.log -text
 
 # Copias del plan de cada sesión: también byte a byte (su SHA-256 está en el README de la sesión).
 data/**/plan_*.csv -text
+
+# Sesiones de tools/medir_alcance.py: el SHA-256 de estos CSV también está en su README.
+data/**/puntos.csv -text
+data/**/bloques.csv -text
+data/**/coordenadas.csv -text

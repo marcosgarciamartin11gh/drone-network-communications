@@ -1,0 +1,7 @@
+bloque,punto,recorrido,uso,rep,sf,p_dbm,p_resp_dbm,n,inicio,fin,validez,enviados,pong_ok,cierre,ping_rx,pong_duty,pong_err,arranques,ganancia_n2,log,detalle
+22019,,1,comprobacion,1,7,-9,-9,5,13:53:18,13:53:23,OK,5,5,OK,5,0,0,5,Boosted,alcance-N1-261223-135318.log,
+22020,1,1,referencia,1,7,-9,-9,30,13:53:23,13:53:53,OK,30,30,OK,30,0,0,5,Boosted,alcance-N1-261223-135318.log,
+22021,1,1,referencia,2,7,0,0,30,13:53:53,13:54:23,OK,30,30,OK,30,0,0,5,Boosted,alcance-N1-261223-135318.log,
+22022,1,1,referencia,3,7,13,13,30,13:54:23,13:54:53,OK,30,30,OK,30,0,0,5,Boosted,alcance-N1-261223-135318.log,
+51854,,1,comprobacion,1,10,-9,-9,5,13:57:55,13:58:24,OK,5,5,OK,5,0,0,5,Boosted,alcance-N1-261223-135755.log,
+51855,2,1,referencia,4,10,-9,-9,30,13:58:24,14:01:16,OK,30,30,OK,30,0,0,5,Boosted,alcance-N1-261223-135755.log,
