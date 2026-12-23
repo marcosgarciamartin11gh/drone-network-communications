@@ -1,3 +1,6 @@
 # Logs del monitor en data/: se guardan byte a byte (sin conversión de fin de línea),
 # para que el SHA-256 de lo que se clone coincida con el del original.
 data/**/*.log -text
+
+# Copias del plan de cada sesión: también byte a byte (su SHA-256 está en el README de la sesión).
+data/**/plan_*.csv -text
