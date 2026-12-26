@@ -1,0 +1,10 @@
+bloque,punto,recorrido,uso,rep,sf,p_dbm,p_resp_dbm,n,inicio,fin,validez,enviados,pong_ok,cierre,ping_rx,pong_duty,pong_err,arranques,ganancia_n2,log,detalle
+39050,1,1,principal,1,7,-9,-9,25,14:54:42,14:55:06,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-145118.log,
+39051,1,1,principal,2,7,-9,-9,25,14:55:38,14:56:02,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-145118.log,
+39052,1,1,principal,3,7,-9,-9,25,14:56:42,14:57:07,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-145118.log,
+39053,1,1,principal,4,7,-9,-9,25,14:58:19,14:58:44,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-145118.log,
+39054,2,1,principal,1,7,-9,-9,25,15:00:53,15:01:17,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-145118.log,
+39055,2,1,principal,2,7,-9,-9,25,15:02:14,15:02:24,FALLO,10,10,FALLO,10,0,0,6,Boosted,alcance-N1-261226-145118.log,N1 se ha desconectado a mitad de bloque
+37336,2,1,principal,2,7,-9,-9,25,15:03:47,15:04:11,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-150311.log,
+37337,2,1,principal,3,7,-9,-9,25,15:04:36,15:05:01,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-150311.log,
+37338,2,1,principal,4,7,-9,-9,25,15:05:17,15:05:41,OK,25,25,OK,25,0,0,6,Boosted,alcance-N1-261226-150311.log,
