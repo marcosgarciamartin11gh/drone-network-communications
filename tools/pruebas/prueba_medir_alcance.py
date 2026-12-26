@@ -27,7 +27,8 @@ NO = lambda seq: False  # noqa: E731
 class Guion:
     """Qué pasa en un bloque: ida/vuelta(seq) -> llega; cierre(intento) -> responde; extras."""
     def __init__(self, ida=SI, vuelta=SI, cierre=SI, duty=(), reinicio_en=None, corte_en=None, ajeno=False, ctrl_c_en=None,
-                 corte_tras_end=False, reinicio_n1_en=None):
+                 corte_tras_end=False, reinicio_n1_en=None, senal=(0, 0)):
+        self.senal = senal          # dB que se suman a la señal de ida y a la de vuelta
         self.corte_tras_end, self.reinicio_n1_en = corte_tras_end, reinicio_n1_en
         self.ida, self.vuelta, self.cierre, self.duty = ida, vuelta, cierre, duty
         self.reinicio_en, self.corte_en, self.ajeno, self.ctrl_c_en = reinicio_en, corte_en, ajeno, ctrl_c_en
@@ -128,7 +129,9 @@ class Mundo:
                 if s in g.duty:
                     self.duty += 1
                 elif g.vuelta(s):
-                    self.ev(s, "RX", "PONG", "OK", self.medida, self.medida, self.cont(True), p)
+                    rs, sn, sg = self.medida
+                    self.ev(s, "RX", "PONG", "OK", (rs + g.senal[1], sn, sg + g.senal[1]),
+                            (rs + g.senal[0], sn, sg + g.senal[0]), self.cont(True), p)
                     pong_ok += 1
                     continue
             self.ev(s, "RX", "PONG", "TIMEOUT")
@@ -151,7 +154,7 @@ class Usuario:
     BASE = {"Antenas": "si", "SF del recorrido": "7", "junto a N2": "s", "Distancia: m": "m", "Distancia N1-N2": "100",
             "Altura": "1,5", "Notas": "campo", "Bloque extra": "n", "otro punto": "t", "Otro recorrido": "n",
             "Seguir ese recorrido": "s", "Completarlo": "s", "Repetirlo": "n", "Guardarlas": "s", "repetir, c": "x",
-            "Intro": ""}
+            "Intro": "", "correcto?": "s", "Saltarla": "s"}
 
     def __init__(self, **reglas):
         self.reglas = {k.replace("_", " "): v for k, v in reglas.items()}
@@ -380,6 +383,89 @@ class Medida(ConCarpeta):
         c, t = self.analizar()
         self.assertIn("ALCANCE SF10 N1>N2 a -9 dBm configurados (PER <= 10 %): 500 m", t)
         self.assertIn("no se puede saber si PER <= 10 %", t)
+
+    def test_confirmar_distancia(self):
+        """Se repite la distancia; si no supera la de un punto anterior del recorrido, avisa antes de confirmar."""
+        u = Usuario(otro_punto=["o", "o", "t"], correcto=["n", "s", "", "s", "", "s"])
+        u.reglas["Distancia N1"] = ["50", "5", "5", "2,04"]         # 50 se rechaza; en el 2 y el 3, Intro no basta
+        c, t = self.medir(Mundo(), u)
+        self.assertEqual(c, 0, t)
+        self.assertEqual([p["distancia_m"] for p in m.leer_csv(self.dir / "puntos.csv")], ["5.0", "5.0", "2.04"])
+        q = [p for p in u.preguntas if "correcto" in p]
+        self.assertEqual(q, ["Punto 1 a 50,0 m, ¿correcto? [s/n] (s): ", "Punto 1 a 5,0 m, ¿correcto? [s/n] (s): "]
+                         + ["Punto 2 a 5,0 m, ¿correcto? [s/n]: "] * 2 + ["Punto 3 a 2,04 m, ¿correcto? [s/n]: "] * 2)
+        self.assertEqual(t.count("AVISO: es IGUAL que la del punto 1 (5 m)."), 1)
+        self.assertEqual(t.count("AVISO: es MENOR que la del punto"), 2)
+        self.assertIn("MENOR que la del punto 2 (5 m)", t)
+
+    def test_distancia_mayor_u_otro_recorrido_sin_aviso(self):
+        u = Usuario(otro_punto=["o", "t", "t"], Otro_recorrido=["s", "n"], Seguir_ese_recorrido="n")
+        u.reglas["Distancia N1"] = ["5", "10", "5"]                 # el último, en un recorrido nuevo
+        c, t = self.medir(Mundo(), u)
+        self.assertEqual(c, 0, t)
+        self.assertEqual([p["recorrido"] for p in m.leer_csv(self.dir / "puntos.csv")], ["1", "1", "2"])
+        self.assertNotIn("AVISO: es", t)
+
+    def test_rechazar_distancia_gps_pide_las_dos_posiciones(self):
+        u = Usuario(correcto=["n", "s"])
+        u.reglas |= {"Distancia: m": "g", "Posición de N2": ["10, 20", "12.345678, 98.765432"],
+                     "Posición de N1": "12.346578, 98.765432"}
+        c, t = self.medir(Mundo(), u)
+        self.assertEqual(c, 0, t)
+        self.assertEqual([p["distancia_m"] for p in m.leer_csv(self.dir / "puntos.csv")], ["100.1"])
+
+    def test_saltar_la_comprobacion(self):
+        """Recorrido nuevo: avisa y pide confirmar. Al reanudar, como antes."""
+        w, u = Mundo([Guion(), Guion(corte_en=7)]), Usuario(junto_a_N2="n")
+        c, t = self.medir(w, u)
+        self.assertEqual((c, len(w.cfgs)), (2, 2), t)
+        self.assertIn("te saltas la comprobación del SF", t)
+        self.assertEqual(sum("Saltarla" in p for p in u.preguntas), 1)
+        self.assertEqual(self.bloques("comprobacion"), [])
+        w, u = Mundo(), Usuario(junto_a_N2="n")
+        c, t = self.medir(w, u)                     # reanudar
+        self.assertEqual((c, len(w.cfgs)), (0, 3), t)
+        self.assertNotIn("te saltas", t)
+        self.assertFalse(any("Saltarla" in p for p in u.preguntas))
+
+    def test_arrepentirse_de_saltar_la_comprobacion(self):
+        w, u = Mundo(), Usuario(junto_a_N2=["n", "s"], Saltarla="")     # Intro = no saltarla
+        c, t = self.medir(w, u)
+        self.assertEqual(c, 0, t)
+        self.assertEqual(w.cfgs[0][4], 5)
+        self.assertEqual(len(self.bloques("comprobacion")), 1)
+
+    def test_aviso_de_senal(self):
+        """Más de 10 dB: solo avisa. Los 10 dB justos no avisan. Cada sentido se mira por separado."""
+        w = Mundo([COMP(), Guion(), Guion(senal=(-10, 10)), Guion(senal=(-16, 0)), Guion()])
+        u = Usuario()
+        c, t = self.medir(w, u)
+        self.assertEqual(c, 0, t)
+        self.assertEqual(t.count("Mira qué ha pasado y anótalo"), 1)
+        # ida: -122 frente a la mediana de -106 y -116
+        self.assertIn("AVISO: N1>N2: SignalRssiPkt medio -122.0 dBm, a -11.0 dB de la mediana (-111.0 dBm) de los otros "
+                      "bloques del punto (2).", t)
+        self.assertEqual([b["validez"] for b in self.bloques()], ["OK"] * 4)
+        self.assertEqual(len(w.cfgs), 5)            # no se repite ningún bloque
+        self.assertFalse(any("Repetirlo" in p for p in u.preguntas))
+        c, t = self.analizar()
+        self.assertEqual(c, 0, t)
+        self.assertIn("(0/100;", t)                 # y entra en el análisis
+
+    def test_aviso_de_senal_otra_potencia_u_otro_punto(self):
+        fuerte = Guion(senal=(30, 30))
+        u = Usuario(Bloque_extra=["s", "n"], otro_punto=["o", "t"])
+        u.reglas["Distancia N1"] = ["5", "10"]
+        c, t = self.medir(Mundo([COMP()] + [Guion()] * 4 + [fuerte] * 5), u)
+        self.assertEqual(c, 0, t)
+        self.assertNotIn("Mira qué ha pasado", t)
+
+    def test_aviso_de_senal_al_reanudar(self):
+        """La mediana usa los bloques de antes del corte (se leen del log), pero no el interrumpido."""
+        self.medir(Mundo([COMP(), Guion(), Guion(senal=(-40, -40), corte_en=7)]))
+        c, t = self.medir(Mundo([COMP(), Guion(senal=(-15, -15))]))
+        self.assertEqual(c, 0, t)
+        self.assertIn("medio -121.0 dBm, a -15.0 dB de la mediana (-106.0 dBm) de los otros bloques del punto (1)", t)
 
     def test_coordenadas(self):
         for guardar in (False, True):

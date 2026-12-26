@@ -61,6 +61,7 @@ N_EXTRA, N_COMPROBACION, N_REFERENCIA = 25, 5, 30
 POT_BASE, POT_EXTRA = -9, 13
 BLOQUES_POR_PUNTO = 4
 PER_MAX_PCT = 10            # criterio de alcance: PER <= 10 %
+DESVIO_AVISO_DB = 10        # aviso si el SignalRssiPkt medio de un bloque se aparta más de la mediana de los otros
 D_REFERENCIA_M = 2.04
 PLAN_REFERENCIA = [(7, -9), (7, 0), (7, 13), (10, -9)]
 TABLA_V1 = Path("analysis/2026-12-23_potencia_v1.csv")
@@ -419,6 +420,26 @@ class Medidor:
         self.arranque: int | None = None
         self.gps_n2: tuple[float, float] | None = None
         self.h_n2: float | None = None
+        # Bloque -> sentido -> SignalRssiPkt medio. Al reanudar, los bloques anteriores se leen de sus logs.
+        self.senal = {bid: self.medias(calcular_bloque(ev)) for bid, ev in leer_eventos(sesion.carpeta).items()}
+
+    @staticmethod
+    def medias(b: Bloque) -> dict[str, float]:
+        return {s: statistics.fmean(x[3] for x in v) for s, v in b.medidas.items() if v}
+
+    def avisar_senal(self, fila: dict) -> None:
+        """Avisa si la señal del bloque se aparta de la de los otros del mismo punto y potencia. No cambia su validez."""
+        if fila["validez"] != "OK" or not fila["punto"]:        # sin punto = comprobación junto a N2
+            return
+        otros = [self.senal.get(int(x["bloque"]), {}) for x in self.s.bloques
+                 if x is not fila and x["validez"] == "OK" and x["punto"] == fila["punto"]
+                 and int(x["p_dbm"]) == fila["p_dbm"]]
+        for s, media in self.senal[fila["bloque"]].items():
+            v = [o[s] for o in otros if s in o]
+            if v and abs(media - (mediana := statistics.median(v))) > DESVIO_AVISO_DB:
+                print(f"     AVISO: {SENTIDOS[s]}: SignalRssiPkt medio {media:.1f} dBm, a {media - mediana:+.1f} dB de la mediana "
+                      f"({mediana:.1f} dBm) de los otros bloques del punto ({len(v)}).\n"
+                      "            Mira qué ha pasado y anótalo. El bloque sigue siendo válido.")
 
     # --- Un bloque ---
     def lanzar(self, sf: int, pot: int, n: int, uso: str, punto: str = "", recorrido: str = "", rep: int = 1) -> dict:
@@ -475,9 +496,11 @@ class Medidor:
             fila["detalle"] = "interrumpido por el usuario" if isinstance(error, KeyboardInterrupt) else str(error)
         if b.arranques:
             self.arranque = b.arranques[-1]
+        self.senal[bid] = self.medias(b)
         self.s.bloques.append(fila)
         self.s.guardar()            # tras CADA bloque
         self.resumir(b, fila)
+        self.avisar_senal(fila)
         if isinstance(error, KeyboardInterrupt):
             raise error
         if error is not None:
@@ -530,7 +553,13 @@ class Medidor:
     def comprobar(self, sf: int, recorrido: str) -> bool:
         """5 intercambios junto a N2. False si el usuario decide no seguir con este SF."""
         print(f"\n--- Comprobación junto a N2: su OLED tiene que mostrar SF{sf} (PRG 2 s para cambiarlo) ---")
-        if preguntar("¿Estás junto a N2? (n = saltar la comprobación)", "sn", "s") == "n":
+        nuevo = not any(p["recorrido"] == recorrido and int(p["sf"]) == sf for p in self.s.puntos)
+        while preguntar("¿Estás junto a N2? (n = saltar la comprobación)", "sn", "s") == "n":
+            if nuevo:
+                print(f"  AVISO: el recorrido es nuevo y te saltas la comprobación del SF. Si N2 no está en SF{sf}, lejos de ella\n"
+                      "  parecerá falta de alcance.")
+                if preguntar("  ¿Saltarla de todas formas?", "sn", "n") == "n":
+                    continue
             self.arranque = self.s.ultimo_arranque()
             return True
         while True:
@@ -549,16 +578,28 @@ class Medidor:
     def pedir_punto(self, recorrido: str, sf: int) -> dict:
         numero = 1 + max((int(p["punto"]) for p in self.s.puntos), default=0)
         print(f"\n--- Punto {numero} (recorrido {recorrido}, SF{sf}) ---")
-        gps = None
-        if preguntar("Distancia: m = en metros, g = con GPS", "mg", "m") == "m":
-            d, origen = preguntar_numero("Distancia N1-N2 en metros", 0.1, 50000), "medida"
-        else:
-            if self.gps_n2 is None:
-                self.gps_n2 = preguntar_coordenadas("Posición de N2")
-            gps = preguntar_coordenadas("Posición de N1")
-            d, origen = round(distancia_gps(*gps, *self.gps_n2), 1), "gps"
-            print(f"  Distancia calculada: {metros(d)}. "
-                  + ("Las coordenadas SE GUARDARÁN." if self.s.con_coordenadas else "Las coordenadas no se guardan."))
+        anteriores = [p for p in self.s.puntos if p["recorrido"] == recorrido]
+        while True:
+            gps = None
+            if preguntar("Distancia: m = en metros, g = con GPS", "mg", "m") == "m":
+                d, origen = preguntar_numero("Distancia N1-N2 en metros", 0.1, 50000), "medida"
+            else:
+                if self.gps_n2 is None:
+                    self.gps_n2 = preguntar_coordenadas("Posición de N2")
+                gps = preguntar_coordenadas("Posición de N1")
+                d, origen = round(distancia_gps(*gps, *self.gps_n2), 1), "gps"
+                print(f"  Distancia calculada: {metros(d)}. "
+                      + ("Las coordenadas SE GUARDARÁN." if self.s.con_coordenadas else "Las coordenadas no se guardan."))
+            no_menores = [p for p in anteriores if d <= float(p["distancia_m"])]
+            for p in no_menores:
+                igual = d == float(p["distancia_m"])
+                print(f"  AVISO: es {'IGUAL que' if igual else 'MENOR que'} la del punto {p['punto']} "
+                      f"({metros(float(p['distancia_m']))})." + (" El análisis sumará los dos puntos." if igual else ""))
+            # Con aviso no hay respuesta por defecto: un Intro no basta para aceptarla
+            if preguntar(f"Punto {numero} a {str(d).replace('.', ',')} m, ¿correcto?", "sn", "" if no_menores else "s") == "s":
+                break
+            if gps:
+                self.gps_n2 = None      # el error puede estar en cualquiera de las dos posiciones
         h1 = preguntar_numero("Altura de la antena de N1 (m)", 0, 200)
         if self.h_n2 is None:
             self.h_n2 = preguntar_numero("Altura de la antena de N2 (m)", 0, 200)
